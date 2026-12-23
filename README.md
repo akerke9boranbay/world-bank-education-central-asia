@@ -1,13 +1,16 @@
 # Secondary school enrolment in Central Asia
-### An exploratory analysis using World Development Indicators, 2000–2025
+### Enrolment, gender gaps and economic development | World Development Indicators, 2000–2025
 
 This independent portfolio project explores secondary education participation in Kazakhstan and its Central Asian neighbours. It connects education research with statistical analysis and international development.
+
+**Updated: panel regression and robustness analysis.** Read the [research report](RESEARCH_REPORT.md) for methodology, model interpretation and policy implications.
 
 ## Research questions
 
 1. How have gross secondary enrolment ratios evolved across Kazakhstan, Kyrgyz Republic, Tajikistan, Turkmenistan and Uzbekistan?
 2. How large is the difference between countries in the latest year with data for all five?
 3. How does female enrolment compare with male enrolment in that same-year comparison?
+4. Does the association with real GDP per capita persist with country and year fixed effects?
 
 ## Main findings
 
@@ -27,6 +30,24 @@ The latest year with complete total and sex-specific observations for all five c
 - 2025 observations are available for four countries, but Tajikistan's latest total is 2024. Comparing all five in 2024 avoids mixing reporting years.
 
 These findings are descriptive. They are not causal estimates or claims about individual school attendance.
+
+## Income and enrolment: panel regression
+
+The extended analysis joins [real GDP per capita (constant 2015 US$)](https://data.worldbank.org/indicator/NY.GDP.PCAP.KD) to the enrolment data. There are 92 complete country-year observations of 130 possible. A pooled regression estimates +0.43 percentage points per 10% higher real GDP per capita; after country and year fixed effects the estimate is +0.10 pp. The first-difference estimate is +0.03 pp.
+
+| Model | N | Estimated pp per 10% GDP change | Illustrative 95% interval |
+|---|---:|---:|---:|
+| Pooled OLS | 92 | +0.43 | [0.18, 0.67] |
+| Country FE | 92 | +0.69 | [−0.40, 1.78] |
+| Country + year FE | 92 | +0.10 | [−1.68, 1.88] |
+| First differences + year FE | 83 | +0.03 | [−2.63, 2.70] |
+| Two-way FE, 2010–2024 | 60 | +0.12 | [−2.63, 2.87] |
+
+![Model estimates and leave-one-country-out sensitivity](model_sensitivity.png)
+
+**Conclusion:** the pooled positive association is not robust to time controls and country exclusions. This is an exploratory association—not a causal effect or prediction. With only five clusters, conventional country-clustered confidence intervals are illustrative rather than reliable formal inference. The [research report](RESEARCH_REPORT.md) explains this and provides policy questions rather than unsupported prescriptions.
+
+![Data coverage and income scatterplot](panel_coverage_income.png)
 
 ## Visualisations
 
@@ -54,12 +75,15 @@ Python 3.10+:
 ```bash
 python -m pip install -r requirements.txt
 python analysis.py
+python panel_analysis.py
+python validate_results.py
 ```
 
 The committed CSV is a reproducible data snapshot. To retrieve a fresh snapshot from the official API (requires internet; values may be revised):
 
 ```bash
 python analysis.py --refresh
+python panel_analysis.py --refresh
 ```
 
 | File | Purpose |
@@ -69,7 +93,15 @@ python analysis.py --refresh
 | country_year_summary.csv | Country-year table with gaps and parity ratios |
 | enrolment_trends.png | Annual total enrolment trends |
 | gender_gap.png | Same-year sex-specific differences |
-| requirements.txt | Python dependencies |
+| requirements.txt | Pinned Python dependencies |
+| gdp_data.csv | Archived real GDP per capita API observations |
+| panel_analysis.py | Fixed-effects regressions, sensitivity, coverage and diagnostics |
+| panel_data.csv / panel_coverage.csv | Joined panel and missingness summary |
+| model_results.csv / leave_one_country_out.csv | Estimates and sample sensitivity |
+| model_diagnostics.csv / trend_slopes.csv | Residuals and descriptive trend slopes |
+| panel_coverage_income.png / model_sensitivity.png / model_diagnostics.png | Model and data figures |
+| validate_results.py | Independent regression coefficient and data checks |
+| RESEARCH_REPORT.md | Full research brief with methods, interpretation and limitations |
 
 ## Limitations and interpretation
 
